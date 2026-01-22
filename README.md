@@ -4,11 +4,19 @@
 
 **powerbi-native-mcp** is a specialized server that allows AI assistants (like Claude, Cursor, or specialized agents) to interact directly with local Power BI Desktop models. It relies on a unique **Native Bridge** technology to bypass common corporate security restrictions.
 
-## Quick Start
+## Quick Start (Development)
 1.  **Clone:** `git clone https://github.com/Klng79/powerbi-native-mcp.git`
 2.  **Install:** `npm install` *(DLLs are automatically copied from DAX Studio if installed)*
 3.  **Build:** `npm run build`
 4.  **Run:** `node dist/index.js`
+
+## System Installation (Production)
+To install to `C:\Program Files\powerbi-native-mcp\`:
+1.  Complete the Quick Start steps above (clone, install, build).
+2.  Open **Administrator Command Prompt** or **PowerShell (Admin)**.
+3.  Run: `npm run install-global`
+
+This will copy all files to `C:\Program Files\powerbi-native-mcp\` including DLLs.
 
 ## Features
 
