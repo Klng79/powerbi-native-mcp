@@ -26,6 +26,10 @@ graph TD
         B -->|edge-js| C[CLR / .NET Runtime]
         C -->|Load| D[Microsoft Analysis Services DLLs]
         C -->|Execute| E[C# Bridge Code]
+        E -->|TOM API| F[Power BI Desktop]
+    end
+    F -->|localhost:port| G[(Local SSAS Instance)]
+```
 
 ## Components
 
