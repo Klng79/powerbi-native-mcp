@@ -1,66 +1,36 @@
 # Power BI Native MCP Server
 
-An Enterprise-grade Model Context Protocol (MCP) server for Power BI, designed to run in restricted environments.
+> An Enterprise-grade Model Context Protocol (MCP) server for Power BI, designed to run in restricted environments.
 
-**Key Features:**
-*   **Native Bridge:** Uses `edge-js` to load `Microsoft.AnalysisServices.Tabular.dll` directly into Node.js, bypassing Group Policy restrictions on foreign executables.
-*   **Dual Mode:** Supports both **Querying** (DAX) and **Model Operations** (Create/Delete Tables, Edit Power Query).
-*   **Self-Contained:** Can run with a local copy of DAX Studio DLLs.
+**powerbi-native-mcp** is a specialized server that allows AI assistants (like Claude, Cursor, or specialized agents) to interact directly with local Power BI Desktop models. It relies on a unique **Native Bridge** technology to bypass common corporate security restrictions.
 
-## Prerequisites
+## Quick Start
+1.  **Clone:** `git clone https://github.com/Klng79/powerbi-native-mcp.git`
+2.  **Install:** `npm install`
+3.  **Setup DLLs:** Copy `Microsoft.AnalysisServices.*.dll` from DAX Studio to `./bin/` (See [Analysis Services DLLs](https://daxstudio.org) or your local install).
+4.  **Build:** `npm run build`
+5.  **Run:** `node dist/index.js`
 
-1.  **Node.js** (v18 or higher)
-2.  **Power BI Desktop** (Running and connected to a model)
-3.  **DAX Studio** (Installed, or just its DLLs)
+## Features
 
-## Installation
+*   **🛡️ Security Bypass:** Uses in-process DLL loading (`edge-js`) to avoid spawning blocked `.exe` or PowerShell scripts.
+*   **⚡ Dual Mode:**
+    *   **Read:** Fast data export using `dscmd`.
+    *   **Write:** Direct TOM usage for creating/editing tables and partitions.
+*   **📦 Self-Contained:** Runs entirely within the Node.js process.
 
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/Klng79/powerbi-native-mcp.git
-    cd powerbi-native-mcp
-    ```
+## Configuration
 
-2.  Install dependencies:
-    ```bash
-    npm install
-    ```
+| Environment Variable | Description | Default |
+|----------------------|-------------|---------|
+| `DAXSTUDIO_PATH` | Path to DAX Studio install (for `dscmd`) | `C:\Program Files\DAX Studio` |
 
-3.  **Setup DLLs:**
-    This server requires Microsoft Analysis Services DLLs to function.
-    *   Create a `bin` folder in the root directory: `mkdir bin`
-    *   Copy the following files from your DAX Studio installation (usually `C:\Program Files\DAX Studio\bin`) into `powerbi-native-mcp/bin`:
-        *   `Microsoft.AnalysisServices.Tabular.dll`
-        *   `Microsoft.AnalysisServices.Core.dll`
-        *   `Microsoft.AnalysisServices.Tabular.Json.dll`
+## Documentation
 
-4.  Build the server:
-    ```bash
-    npm run build
-    ```
-
-## Usage
-
-Configure your MCP Client (e.g., Claude, Cursor) to run the server:
-
-```json
-{
-  "mcpServers": {
-    "powerbi": {
-      "command": "node",
-      "args": ["/path/to/powerbi-native-mcp/dist/index.js"]
-    }
-  }
-}
-```
-
-## Available Tools
-
-*   `execute_dax_query`: Run DAX queries.
-*   `export_to_excel`: Export query results.
-*   `create_table_powerquery`: Create tables using M code.
-*   `list_tables`: List all tables in the model.
-*   `list_columns`: List columns for a specific table.
+*   [API Reference](./docs/api.md) - Detailed guide to all tools.
+*   [Architecture](./docs/architecture.md) - How the Native Bridge works.
+*   [Changelog](./CHANGELOG.md) - Version history.
 
 ## License
+
 MIT
