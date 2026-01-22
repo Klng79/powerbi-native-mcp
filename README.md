@@ -6,10 +6,9 @@
 
 ## Quick Start
 1.  **Clone:** `git clone https://github.com/Klng79/powerbi-native-mcp.git`
-2.  **Install:** `npm install`
-3.  **Setup DLLs:** Copy `Microsoft.AnalysisServices.*.dll` (TOM libraries) to `./bin/`. You can find these in many SQL Server tools (SSMS, SSDT, Tabular Editor, or DAX Studio).
-4.  **Build:** `npm run build`
-5.  **Run:** `node dist/index.js`
+2.  **Install:** `npm install` *(DLLs are automatically copied from DAX Studio if installed)*
+3.  **Build:** `npm run build`
+4.  **Run:** `node dist/index.js`
 
 ## Features
 
