@@ -6,7 +6,7 @@
 
 ## Quick Start (Development)
 1.  **Clone:** `git clone https://github.com/Klng79/powerbi-native-mcp.git`
-2.  **Install:** `npm install` *(DLLs are automatically copied from DAX Studio if installed)*
+2.  **Install:** `npm install` *(Microsoft Analysis Services DLLs are automatically copied if available)*
 3.  **Build:** `npm run build`
 4.  **Run:** `node dist/index.js`
 
@@ -22,15 +22,14 @@ This will copy all files to `C:\Program Files\powerbi-native-mcp\` including DLL
 
 *   **🛡️ Security Bypass:** Uses in-process DLL loading (`edge-js`) to avoid spawning blocked `.exe` or PowerShell scripts.
 *   **⚡ Dual Mode:**
-    *   **Read:** Fast data export using `dscmd`.
+    *   **Read:** Fast data export and DAX query execution.
     *   **Write:** Direct TOM usage for creating/editing tables and partitions.
 *   **📦 Self-Contained:** Runs entirely within the Node.js process using local Microsoft Analysis Services DLLs.
 
-## Configuration
+## Prerequisites
 
-| Environment Variable | Description | Default |
-|----------------------|-------------|---------|
-| `DAXSTUDIO_PATH` | Path to DAX Studio install (for `dscmd`) | `C:\Program Files\DAX Studio` |
+*   **Power BI Desktop** must be running with a model open.
+*   **Microsoft Analysis Services DLLs** (automatically copied during install if found).
 
 ## Documentation
 
