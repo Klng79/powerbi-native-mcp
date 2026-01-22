@@ -24,12 +24,8 @@ graph TD
     A[AI Assistant / MCP Client] -->|JSON-RPC| B(Node.js Server)
     subgraph "powerbi-native-mcp Process"
         B -->|edge-js| C[CLR / .NET Runtime]
-        C -->|Load| D[DAX Studio DLLs]
+        C -->|Load| D[Microsoft Analysis Services DLLs]
         C -->|Execute| E[C# Bridge Code]
-    end
-    E -->|TOM Connection| F[Power BI Desktop Service]
-    F -->|Update| G[Semantic Model]
-```
 
 ## Components
 
@@ -49,7 +45,7 @@ graph TD
 |------------|---------|-------|
 | `edge-js` | .NET Interop | The core bridge technology. |
 | `@modelcontextprotocol/sdk` | MCP Protocol | Handles JSON-RPC communication. |
-| `Microsoft.AnalysisServices.*.dll` | TOM Library | **Must be copied manually** to `/bin` to avoid licensing issues in the repo. |
+| `Microsoft.AnalysisServices.*.dll` | TOM Library | **Must be copied manually** to `/bin` to avoid licensing issues in the repo. (Standard Microsoft Libraries). |
 
 ## Security Considerations
 *   **Whitelisting:** Only the `powerbi-native-mcp` folder needs to be trusted.
