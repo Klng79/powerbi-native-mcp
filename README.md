@@ -31,6 +31,50 @@ This will copy all files to `C:\Program Files\powerbi-native-mcp\` including DLL
 *   **Power BI Desktop** must be running with a model open.
 *   **Microsoft Analysis Services DLLs** (automatically copied during install if found).
 
+## Usage Examples
+
+Once connected to your AI assistant, you can use natural language to interact with your Power BI model:
+
+### 📊 Query Data
+```
+"Show me the top 10 customers by sales"
+"Run this DAX query: EVALUATE TOPN(5, 'Products', [Total Sales])"
+"Export all sales data from 2024 to Excel"
+```
+
+### 📋 List & Inspect
+```
+"List all tables in my Power BI model"
+"What columns are in the Customer table?"
+"Show me the structure of the Sales table"
+```
+
+### ➕ Create Tables
+```
+"Create a new table called 'RegionalSales' that groups sales by region"
+"Add a table from Excel file W:\Data\inventory.xlsx"
+"Create a calculated table with this M code: let Source = Sales, Grouped = Table.Group(Source, {\"Region\"}, {{\"Total\", each List.Sum([Amount])}}) in Grouped"
+```
+
+### ✏️ Edit Tables
+```
+"Update the Power Query for 'Products' table to filter only active items"
+"Change the M code for 'Customers' to include the new address column"
+"Modify the source of 'Sales' table to point to the new database"
+```
+
+### 🗑️ Delete Tables
+```
+"Delete the 'TempData' table"
+"Remove the 'OldCustomers' table from the model"
+```
+
+### 👁️ Visibility
+```
+"Hide the 'HelperTable' from report view"
+"Make the 'Metrics' table visible again"
+```
+
 ## Documentation
 
 *   [API Reference](./docs/api.md) - Detailed guide to all tools.
