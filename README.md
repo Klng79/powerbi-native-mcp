@@ -29,7 +29,9 @@ This will copy all files to `C:\Program Files\powerbi-native-mcp\` including DLL
 ## Prerequisites
 
 *   **Power BI Desktop** must be running with a model open.
-*   **Microsoft Analysis Services DLLs** (automatically copied during install if found).
+*   **Microsoft Analysis Services DLLs** - Automatically obtained during install:
+    1. Copied from local DAX Studio (if installed), OR
+    2. Downloaded automatically from NuGet
 
 ## Usage Examples
 
