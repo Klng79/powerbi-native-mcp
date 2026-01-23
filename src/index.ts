@@ -153,15 +153,67 @@ try {
 
 // --- HELPER FUNCTIONS ---
 
-function discoverPowerBIPort(): number | null {
+interface InstanceInfo {
+    port: number;
+    type: 'powerbi' | 'excel' | 'unknown';
+    name: string;
+    processId: number;
+}
+
+function discoverInstances(): InstanceInfo[] {
     try {
-        const cmd = `powershell -Command "$p = Get-Process msmdsrv -ErrorAction SilentlyContinue | Select-Object -First 1; if ($p) { (Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Listen' } | Select-Object -First 1).LocalPort }"`;
-        const res = execSync(cmd, { encoding: 'utf8' });
-        const port = parseInt(res.trim(), 10);
-        return isNaN(port) ? null : port;
+        // Get all msmdsrv processes with their ports and parent process names
+        const psScript = `
+            Get-Process msmdsrv -ErrorAction SilentlyContinue | ForEach-Object {
+                $pid = $_.Id
+                $port = (Get-NetTCPConnection -OwningProcess $pid -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Listen' } | Select-Object -First 1).LocalPort
+                $parent = (Get-CimInstance Win32_Process -Filter "ProcessId=$pid" -ErrorAction SilentlyContinue).ParentProcessId
+                $parentName = if ($parent) { (Get-Process -Id $parent -ErrorAction SilentlyContinue).ProcessName } else { 'unknown' }
+                "$pid|$port|$parentName"
+            }
+        `;
+        const cmd = `powershell -Command "${psScript.replace(/\n/g, ' ')}"`;
+        const res = execSync(cmd, { encoding: 'utf8', windowsHide: true });
+
+        const instances: InstanceInfo[] = [];
+        const lines = res.trim().split('\n').filter(Boolean);
+
+        for (const line of lines) {
+            const [pidStr, portStr, parentName] = line.trim().split('|');
+            const port = parseInt(portStr, 10);
+            const processId = parseInt(pidStr, 10);
+
+            if (!isNaN(port) && port > 0) {
+                let type: 'powerbi' | 'excel' | 'unknown' = 'unknown';
+                let name = `Analysis Services (Port ${port})`;
+
+                if (parentName?.toLowerCase().includes('pbidesktop')) {
+                    type = 'powerbi';
+                    name = `Power BI Desktop (Port ${port})`;
+                } else if (parentName?.toLowerCase().includes('excel')) {
+                    type = 'excel';
+                    name = `Excel Data Model (Port ${port})`;
+                }
+
+                instances.push({ port, type, name, processId });
+            }
+        }
+
+        return instances;
     } catch {
-        return null;
+        return [];
     }
+}
+
+function getDefaultPort(): number | null {
+    const instances = discoverInstances();
+    if (instances.length === 0) return null;
+    // Prefer Power BI, then Excel, then any
+    const pbi = instances.find(i => i.type === 'powerbi');
+    if (pbi) return pbi.port;
+    const excel = instances.find(i => i.type === 'excel');
+    if (excel) return excel.port;
+    return instances[0].port;
 }
 
 function buildConnectionArgs(port: number): string[] {
@@ -257,16 +309,24 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 
             // --- INSPECT TOOLS (NATIVE IS FASTER FOR METADATA) ---
             {
+                name: "list_instances",
+                description: "List all available Analysis Services instances (Power BI Desktop and Excel Data Models).",
+                inputSchema: { type: "object", properties: {} }
+            },
+            {
                 name: "list_tables",
                 description: "List all tables in the model (Simple metadata list).",
-                inputSchema: { type: "object", properties: {} }
+                inputSchema: { type: "object", properties: { port: { type: "number", description: "Optional: specific port to connect to" } } }
             },
             {
                 name: "list_columns",
                 description: "List all columns in a specific table.",
                 inputSchema: {
                     type: "object",
-                    properties: { tableName: { type: "string" } },
+                    properties: {
+                        tableName: { type: "string" },
+                        port: { type: "number", description: "Optional: specific port to connect to" }
+                    },
                     required: ["tableName"]
                 }
             }
@@ -276,10 +336,22 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params as any;
-    const port = discoverPowerBIPort();
+
+    // Handle list_instances separately (doesn't need a port)
+    if (name === "list_instances") {
+        const instances = discoverInstances();
+        if (instances.length === 0) {
+            return { content: [{ type: "text", text: "No Analysis Services instances found. Please open Power BI Desktop or Excel with a Data Model." }] };
+        }
+        const formatted = instances.map(i => `• ${i.name} [${i.type}]`).join('\n');
+        return { content: [{ type: "text", text: `Found ${instances.length} instance(s):\n${formatted}` }] };
+    }
+
+    // Get port from args or auto-detect
+    const port = args?.port || getDefaultPort();
 
     if (!port) {
-        return { content: [{ type: "text", text: "Error: No Power BI Desktop instance found." }], isError: true };
+        return { content: [{ type: "text", text: "Error: No Power BI Desktop or Excel Data Model instance found." }], isError: true };
     }
 
     // --- HANDLE NATIVE OPS (Write/Inspect) ---

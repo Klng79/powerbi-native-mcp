@@ -25,6 +25,9 @@ This will copy all files to `C:\Program Files\powerbi-native-mcp\` including DLL
     *   **Read:** Fast data export and DAX query execution.
     *   **Write:** Direct TOM usage for creating/editing tables and partitions.
 *   **📦 Self-Contained:** Runs entirely within the Node.js process using local Microsoft Analysis Services DLLs.
+*   **🔗 Multi-Instance:** Connects to both **Power BI Desktop** and **Excel Data Models** (Power Pivot).
+
+See [ROADMAP.md](./ROADMAP.md) for planned features.
 
 ## Prerequisites
 
